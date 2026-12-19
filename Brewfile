@@ -81,6 +81,7 @@ if personal && !ci
     cask "zoom"
     cask "tailscale-app"
     cask "gcloud-cli"
+    cask "meta-vr-developer-hub" # Meta Quest casting / development
   end
 end
 
