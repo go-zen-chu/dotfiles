@@ -35,6 +35,10 @@ install_brew_packages() {
     if [ "${upgrade}" = "true" ]; then
         brew update
     fi
+    # TIPS: brew bundle runs `kubectl-krew list` before installing the krew plugins,
+    # and it fails until the krew plugin index is initialized
+    brew list --formula krew >/dev/null 2>&1 || brew install krew
+    kubectl-krew update
     brew bundle install --file "${brewfile}"
 
     if [ "${upgrade}" = "true" ]; then
