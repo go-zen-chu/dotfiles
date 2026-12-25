@@ -21,7 +21,6 @@ log_level=$LOG_LEVEL_INFO
 os=""
 repo_dir="$(pwd)"
 is_ci="false"
-is_devcontainer="false"
 
 ### setup methods
 
@@ -53,8 +52,7 @@ startup() {
 
     check_env
 
-    # devcontainer image is built without a user, so git email is set at container creation
-    if [ -z "$arg_git_email" ] && [ "${is_devcontainer}" = "false" ]; then
+    if [ -z "$arg_git_email" ]; then
         log "$LOG_LEVEL_ERROR" "-e option (git email) is required"
     fi
 
@@ -70,7 +68,6 @@ check_env() {
 
     os=$(check_os)
     is_ci=$(check_ci)
-    is_devcontainer=$(check_devcontainer)
     echo "OS            : ${os}"
     echo "CPU           : $(check_cpu_arch)"
     echo "Bash Version  : ${BASH_VERSION}"
@@ -80,7 +77,6 @@ check_env() {
     echo "Is CI         : ${is_ci}"
     echo "Personal mode : ${flg_personal_mode}"
     echo "Upgrade       : ${flg_upgrade}"
-    echo "Devcontainer  : ${is_devcontainer}"
     echo "Log level     : $(get_log_level "$log_level")"
 }
 

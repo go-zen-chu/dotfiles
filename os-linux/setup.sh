@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# shellcheck disable=SC2154 # os, is_ci and is_devcontainer are set by the script that sources this file
+# shellcheck disable=SC2154 # os and is_ci are set by the script that sources this file
 set -eu
 
 # linux_setup_basic_tools installs the linux tools that are not provided by Homebrew.
@@ -48,9 +48,9 @@ linux_setup_google_chrome() {
         log "$LOG_LEVEL_INFO" "[✓] google-chrome is already installed"
         return
     fi
-    # TIPS: installing a GUI browser is not needed in CI or devcontainer
-    if [ "${is_ci}" = "true" ] || [ "${is_devcontainer}" = "true" ]; then
-        log "$LOG_LEVEL_INFO" "skip google-chrome install for CI / devcontainer"
+    # TIPS: installing a GUI browser is not needed in CI
+    if [ "${is_ci}" = "true" ]; then
+        log "$LOG_LEVEL_INFO" "skip google-chrome install for CI"
         return
     fi
     # on WSL, use Chrome installed on the Windows side (os-windows/setup.ps1)

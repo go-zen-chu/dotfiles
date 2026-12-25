@@ -19,7 +19,6 @@ flg_personal_mode="false"
 flg_upgrade="false"
 os=$(check_os)
 is_ci=$(check_ci)
-is_devcontainer=$(check_devcontainer)
 brewfile="./Brewfile"
 
 # install_brew_packages installs the packages of the Brewfile and upgrades the outdated ones.

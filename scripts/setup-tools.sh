@@ -14,7 +14,6 @@ source ./scripts/env.sh
 flg_personal_mode="false"
 os=$(check_os)
 is_ci=$(check_ci)
-is_devcontainer=$(check_devcontainer)
 home_dir="${HOME}"
 python_version="3.13"
 
@@ -81,10 +80,7 @@ setup_login_shell() {
         return
     fi
     echo "${zsh_path}" | sudo tee -a /etc/shells
-    if [ "${is_devcontainer}" = "true" ]; then
-        # no password is set for the container user, but sudo is passwordless
-        sudo chsh -s "${zsh_path}" "$(whoami)"
-    elif [ "${is_ci}" = "false" ]; then
+    if [ "${is_ci}" = "false" ]; then
         chsh -s "${zsh_path}"
     else
         log "$LOG_LEVEL_INFO" "skip chsh for CI because it has no password given"
@@ -94,8 +90,7 @@ setup_login_shell() {
 # setup_zsh_plugins checks out the zsh plugins, which are git submodules of this repository.
 setup_zsh_plugins() {
     echo_blue "Setup zsh plugins..."
-    # devcontainer image build copies the repo without .git, submodules are already checked out
-    if [ -f .gitmodules ] && git rev-parse --git-dir >/dev/null 2>&1; then
+    if [ -f .gitmodules ]; then
         git submodule update --init --recursive
     fi
 }
