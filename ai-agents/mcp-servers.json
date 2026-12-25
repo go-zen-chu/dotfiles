@@ -1,0 +1,16 @@
+{
+  "cloudflare": {
+    "type": "http",
+    "url": "https://mcp.cloudflare.com/mcp"
+  },
+  "github": {
+    "type": "http",
+    "url": "https://api.githubcopilot.com/mcp/",
+    "headersHelper": "printf '{\"Authorization\":\"Bearer %s\"}' \"$(gh auth token)\""
+  },
+  "playwright": {
+    "type": "stdio",
+    "command": "npx",
+    "args": ["-y", "@playwright/mcp@0.0.88"]
+  }
+}
