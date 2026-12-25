@@ -9,6 +9,7 @@ on:
       - "install.sh"
       - "Brewfile"
       - ".chezmoiroot"
+      - "ai-agents/**"
       - "home/**"
       - "scripts/**"
       - "os-macos/**"
@@ -26,6 +27,7 @@ on:
       - "install.sh"
       - "Brewfile"
       - ".chezmoiroot"
+      - "ai-agents/**"
       - "home/**"
       - "scripts/**"
       - "os-macos/**"
@@ -75,6 +77,7 @@ jobs:
               - "install.sh"
               - "Brewfile"
               - ".chezmoiroot"
+              - "ai-agents/**"
               - "home/**"
               - "scripts/**"
               - "terminal-tools/**"
@@ -121,6 +124,8 @@ jobs:
         run: |
           HOMEBREW_DOTFILES_PERSONAL=true brew bundle check --verbose --file Brewfile
           chezmoi verify --exclude scripts
+          # every MCP server in the list is registered to Claude Code at user scope
+          jq -e --slurpfile want ai-agents/mcp-servers.json '($want[0] | keys) - (.mcpServers // {} | keys) == []' ~/.claude.json
 
   setup-ubuntu:
     needs: changes
@@ -151,6 +156,8 @@ jobs:
           eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
           HOMEBREW_DOTFILES_PERSONAL=true brew bundle check --verbose --file Brewfile
           chezmoi verify --exclude scripts
+          # every MCP server in the list is registered to Claude Code at user scope
+          jq -e --slurpfile want ai-agents/mcp-servers.json '($want[0] | keys) - (.mcpServers // {} | keys) == []' ~/.claude.json
 
   setup-windows:
     needs: changes

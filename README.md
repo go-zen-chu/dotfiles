@@ -31,7 +31,8 @@ My configuration files for DRY. CI is performed on GitHub Actions.
 | --- | --- | --- |
 | `Brewfile` | `brew bundle` | Homebrew formulae / casks, `go install` and krew plugins for macOS / Ubuntu |
 | `home/` | chezmoi | files deployed to `$HOME` (mostly symlinks to `terminal-tools/` and `os-macos/`) |
-| `home/.chezmoiscripts/` | chezmoi | run `scripts/install-packages.sh`, `scripts/setup-tools.sh` and the macOS defaults when they (or the Brewfile) change |
+| `home/.chezmoiscripts/` | chezmoi | run `scripts/install-packages.sh`, `scripts/setup-tools.sh`, `scripts/setup-mcp-servers.sh` and the macOS defaults when they (or the Brewfile) change |
+| `ai-agents/` | chezmoi | instructions for coding agents and the MCP servers of Claude Code, see [AI coding agents](#ai-coding-agents) |
 | `os-termux/setup.sh` | pkg | packages for termux |
 
 Files that chezmoi overwrites on the first run are moved to `<path>.<date>.bk`.
@@ -55,6 +56,32 @@ chezmoi status                               # files in $HOME that differ from h
 brew bundle check --file ~/dotfiles/Brewfile    # packages in the Brewfile that are not installed
 brew bundle cleanup --file ~/dotfiles/Brewfile  # installed packages that are not in the Brewfile
 ```
+
+### AI coding agents
+
+`chezmoi apply` (or `chezmoi update`, `./install.sh`) is the only entry point: no extra tool such as apm is used.
+
+| Repository | Deployed to | How |
+| --- | --- | --- |
+| `ai-agents/AGENTS.md` | `~/.claude/CLAUDE.md` (Claude Code), `~/.codex/AGENTS.md` (Codex) | symlinks by chezmoi (`home/dot_claude/`, `home/dot_codex/`), so one file is the single source of truth |
+| `ai-agents/mcp-servers.json` | user scope MCP servers of Claude Code (in `~/.claude.json`) | `scripts/setup-mcp-servers.sh`, run by the chezmoi script `run_onchange_after_40-setup-mcp-servers.sh.tmpl` |
+
+Only these entries are managed. `~/.claude/settings.json` and `~/.claude.json` hold machine state, so they are not deployed as files.
+Editing `~/.claude/CLAUDE.md` edits `ai-agents/AGENTS.md` in this repository through the symlink.
+
+`ai-agents/mcp-servers.json` is an object of `"<name>": <config of claude mcp add-json>`.
+chezmoi runs the setup script again whenever the list (or the script) changes; the script adds missing servers
+and re-adds the servers whose config differs, with `claude mcp add-json --scope user`.
+Servers not in the list are kept, so remove a server from the list and run `claude mcp remove --scope user <name>` to drop it.
+The script is skipped when `claude` (or `jq`) is not installed.
+
+| Server | Endpoint | Authentication |
+| --- | --- | --- |
+| cloudflare | `https://mcp.cloudflare.com/mcp` (official remote server) | OAuth: run `/mcp` in Claude Code and sign in once |
+| github | `https://api.githubcopilot.com/mcp/` (official remote server) | the token of `gh auth login`, read by `headersHelper` at connect time (the server does not support the OAuth flow of Claude Code) |
+| playwright | `npx -y @playwright/mcp@<version>` (official package, pinned) | none |
+
+No token is stored in this repository or in `~/.claude.json`.
 
 ### Termux
 

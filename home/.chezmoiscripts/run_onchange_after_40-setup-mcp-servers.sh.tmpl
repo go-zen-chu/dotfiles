@@ -1,0 +1,7 @@
+#!/bin/bash
+# Registers the MCP servers of Claude Code after the dotfiles are applied. chezmoi runs it again when the hashes below change.
+# ai-agents/mcp-servers.json: {{ include "../ai-agents/mcp-servers.json" | sha256sum }}
+# scripts/setup-mcp-servers.sh: {{ include "../scripts/setup-mcp-servers.sh" | sha256sum }}
+set -eu
+cd {{ .chezmoi.workingTree | quote }}
+./scripts/setup-mcp-servers.sh
